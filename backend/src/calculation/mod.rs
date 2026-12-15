@@ -22,6 +22,15 @@ pub struct DebtResult {
     pub min_payment_fmt: String,   // "$25.00"
 }
 
+/// One empty box on the printed plan, for a single month the household pays.
+#[derive(Debug, Serialize, Clone)]
+pub struct CheckoffMonth {
+    pub label: String,
+    pub year: String,
+    pub year_short: String,
+    pub new_year: bool,
+}
+
 #[derive(Debug, Serialize)]
 pub struct SnowballResult {
     pub debts: Vec<DebtResult>,
@@ -31,6 +40,14 @@ pub struct SnowballResult {
     pub total_interest: String,
     pub monthly_payment: String,
     pub generated_date: String,
+    /// First month the household checks off. "January 2027".
+    pub checkoff_start: String,
+    /// "comfortable", "regular", "compact", or "tight". The template uses this
+    /// to keep the box grid on one page.
+    pub checkoff_density: String,
+    pub checkoff_months: Vec<CheckoffMonth>,
+    /// True when the hero and the table need to shrink so the boxes still fit.
+    pub squeeze: bool,
 }
 
 /// Run the debt snowball calculation.
@@ -126,6 +143,13 @@ pub fn calculate(mut debts: Vec<DebtInput>, monthly_payment: f64) -> SnowballRes
         })
         .collect();
 
+    let checkoff_months = build_checkoff_months(today, total_months);
+    let checkoff_start = if total_months == 0 {
+        format_date(today)
+    } else {
+        format_date(add_months(today, 1))
+    };
+
     SnowballResult {
         debts: debts_result,
         debt_free_date: debt_free_str,
@@ -134,6 +158,58 @@ pub fn calculate(mut debts: Vec<DebtInput>, monthly_payment: f64) -> SnowballRes
         total_interest: format_currency(total_interest),
         monthly_payment: format_currency(monthly_payment),
         generated_date: format_date(today),
+        checkoff_start,
+        checkoff_density: density_for(total_months).to_string(),
+        checkoff_months,
+        squeeze: n >= 8 || total_months > 72,
+    }
+}
+
+/// One box for every month from the first payment through the debt free month.
+fn build_checkoff_months(today: Date, total_months: u32) -> Vec<CheckoffMonth> {
+    let mut months = Vec::with_capacity(total_months as usize);
+    let mut previous_year: Option<i32> = None;
+    for step in 1..=total_months {
+        let date = add_months(today, step);
+        let year = date.year();
+        let new_year = previous_year != Some(year);
+        previous_year = Some(year);
+        months.push(CheckoffMonth {
+            label: month_abbrev(date.month()).to_string(),
+            year: year.to_string(),
+            year_short: format!("{:02}", year.rem_euclid(100)),
+            new_year,
+        });
+    }
+    months
+}
+
+fn density_for(total_months: u32) -> &'static str {
+    if total_months <= 48 {
+        "comfortable"
+    } else if total_months <= 96 {
+        "regular"
+    } else if total_months <= 180 {
+        "compact"
+    } else {
+        "tight"
+    }
+}
+
+fn month_abbrev(month: time::Month) -> &'static str {
+    match month {
+        time::Month::January => "Jan",
+        time::Month::February => "Feb",
+        time::Month::March => "Mar",
+        time::Month::April => "Apr",
+        time::Month::May => "May",
+        time::Month::June => "Jun",
+        time::Month::July => "Jul",
+        time::Month::August => "Aug",
+        time::Month::September => "Sep",
+        time::Month::October => "Oct",
+        time::Month::November => "Nov",
+        time::Month::December => "Dec",
     }
 }
 
@@ -326,6 +402,46 @@ mod tests {
         let result = calculate(debts, 150.0);
         assert!(result.total_months > 0);
         assert!(result.total_months < 600);
+    }
+
+    #[test]
+    fn checkoff_boxes_match_payoff_length() {
+        let result = calculate(vec![debt("Card", 1200.0, 0.0, 100.0)], 100.0);
+        assert_eq!(result.total_months, 12);
+        assert_eq!(result.checkoff_months.len(), 12);
+        assert_eq!(result.checkoff_density, "comfortable");
+        assert!(result.checkoff_months[0].new_year);
+        assert_eq!(result.checkoff_start.split(' ').count(), 2);
+
+        let labels = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        ];
+        for window in result.checkoff_months.windows(2) {
+            let current = labels.iter().position(|l| *l == window[0].label).unwrap();
+            let next = labels.iter().position(|l| *l == window[1].label).unwrap();
+            assert_eq!((current + 1) % 12, next);
+            if window[1].label == "Jan" {
+                assert!(window[1].new_year);
+            } else {
+                assert!(!window[1].new_year);
+            }
+        }
+    }
+
+    #[test]
+    fn single_month_plan_has_one_box() {
+        let result = calculate(vec![debt("Card", 200.0, 0.0, 200.0)], 200.0);
+        assert_eq!(result.checkoff_months.len(), 1);
+        assert!(result.checkoff_months[0].new_year);
+    }
+
+    #[test]
+    fn long_plan_uses_tight_checkoff_density() {
+        let result = calculate(vec![debt("Loan", 20000.0, 0.0, 100.0)], 100.0);
+        assert_eq!(result.total_months, 200);
+        assert_eq!(result.checkoff_months.len(), 200);
+        assert_eq!(result.checkoff_density, "tight");
+        assert!(result.squeeze);
     }
 
     #[test]
