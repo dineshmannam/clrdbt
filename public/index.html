@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clrdbt: find your debt-free date</title>
+<meta name="description" content="Enter your debts and monthly budget. Get your debt-free date and a one-page printable debt snowball plan. Free, no signup, and your numbers stay in your browser.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it really free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It is free, with no signup."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you store my numbers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. What you enter stays in your browser and is never sent or saved."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What kinds of debt can I enter?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Any debt with a balance, an interest rate, and a monthly minimum, such as credit cards, personal loans, car loans, student loans, or medical bills."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "I'm partway through a loan. What do I enter?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "What you owe today and your current monthly payment. The date you started doesn't matter."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many debts can I add?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Up to 10."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if my monthly total is less than my minimums?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The form shows how much your minimums add up to and asks for at least that much. It cannot make a plan until your total covers every minimum."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why pay the smallest balance first instead of the highest rate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The highest rate first saves more interest. The snowball helps you keep going."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How accurate is my debt-free date?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is an estimate. It assumes your rates and minimum payments stay the same, you pay the same monthly total, and you add no new charges."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is this financial advice?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is a planning tool, not financial advice."
+      }
+    }
+  ]
+}
+</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #14292d;
+  font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.narrow { max-width: 760px; margin: 0 auto; }
+a { color: #0b5f67; text-underline-offset: 3px; font-weight: 600; }
+a:hover { color: #08444a; }
+:focus-visible { outline: 3px solid #0b5f67; outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: -999px; top: 8px; background: #fff; padding: 8px 12px; z-index: 10; }
+.skip:focus { left: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+header.site { background: #fff; border-bottom: 1px solid #e6e2d8; }
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.logo { font-weight: 800; font-size: 28px; letter-spacing: -0.02em; color: #0b5f67; text-decoration: none; }
+.logo span { color: #14292d; }
+.tag { font-size: 16px; font-weight: 600; color: #3d5256; }
+
+.band-dark {
+  color: #fff;
+  background:
+    radial-gradient(900px 340px at 50% 0%, rgba(41, 150, 160, 0.38), rgba(41, 150, 160, 0) 70%),
+    linear-gradient(180deg, #0f4349 0%, #082a2f 100%);
+}
+.hero { text-align: center; padding: 44px 0 104px; border-radius: 0 0 36px 36px; }
+h1 { font-size: 48px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; margin: 0 auto 12px; text-wrap: balance; }
+.lede { margin: 0 auto; font-size: 21px; color: #dcebea; max-width: 34em; }
+
+.tool-wrap { margin-top: -72px; position: relative; padding-bottom: 8px; }
+.card { background: #fff; border: 1px solid #e0dbd0; border-radius: 20px; padding: 30px 32px 32px; box-shadow: 0 18px 50px rgba(8, 42, 47, 0.22); max-width: 940px; margin: 0 auto; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 800; font-size: 22px; padding: 0; margin-bottom: 2px; letter-spacing: -0.01em; }
+.hint { font-size: 16px; color: #455a5e; margin: 0 0 12px; line-height: 1.45; }
+
+.debt { border-top: 1px solid #ebe7de; padding: 14px 0 12px; display: grid; grid-template-columns: 1.5fr 1.1fr 0.75fr 0.95fr auto; gap: 10px 14px; align-items: end; }
+.debt:first-of-type { border-top: 0; }
+.field { display: flex; flex-direction: column; min-width: 0; }
+.field label { font-size: 15px; font-weight: 700; margin-bottom: 5px; line-height: 1.25; color: #14292d; }
+input[type=text] {
+  width: 100%; font: inherit; font-size: 18px; line-height: 1.2; color: #14292d;
+  padding: 11px 13px; min-height: 52px; border: 2px solid #7f8f91; border-radius: 10px; background: #fff;
+}
+input::placeholder { color: #5b6d70; opacity: 1; }
+input:focus { outline: 3px solid #0b5f67; outline-offset: 1px; border-color: #0b5f67; }
+input[aria-invalid=true] { border-color: #a12a1f; background: #fffafa; }
+.err { color: #8f2018; font-size: 15px; margin: 4px 0 0; line-height: 1.35; font-weight: 600; }
+.err:empty { display: none; }
+.remove { font: inherit; font-size: 16px; font-weight: 600; color: #0b5f67; background: none; border: 2px solid transparent; border-radius: 10px; padding: 0 10px; min-height: 52px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.remove:hover { background: #eef5f4; }
+.remove[disabled] { color: #7f8f91; cursor: not-allowed; text-decoration: none; }
+
+.btn { font: inherit; font-weight: 800; font-size: 19px; min-height: 56px; padding: 12px 28px; border-radius: 12px; cursor: pointer; border: 2px solid transparent; letter-spacing: -0.005em; }
+.btn.primary { background: #f5b83d; color: #14292d; border-color: #f5b83d; }
+.btn.primary::after { content: "\2192" / ""; margin-left: 10px; font-weight: 700; }
+.btn.primary:hover { background: #ffc956; border-color: #ffc956; }
+.btn.secondary { background: #fff; color: #0b5f67; border-color: #0b5f67; font-size: 17px; min-height: 52px; padding: 10px 20px; }
+.btn.secondary:hover { background: #eef5f4; }
+.btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+.add-row { margin: 8px 0 0; }
+
+.bottom { border-top: 1px solid #ebe7de; margin-top: 18px; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; }
+.bottom .budget { flex: 0 1 360px; min-width: 240px; }
+.bottom .actions { flex: 1 1 auto; margin: 0; }
+.actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+.formerr { margin-top: 16px; padding: 12px 14px; border: 2px solid #a12a1f; border-radius: 10px; background: #fff6f5; color: #7a1a13; font-size: 16px; font-weight: 600; }
+.formerr:empty { display: none; }
+
+.result { margin-top: 26px; background: #eef5f4; border: 1px solid #cfe1df; border-radius: 16px; padding: 24px 26px 26px; }
+.result:focus { outline: none; }
+.result h2 { font-size: 16px; font-weight: 700; margin: 0; color: #2f4a4e; letter-spacing: 0.06em; text-transform: uppercase; }
+.bigdate { font-weight: 800; font-size: 56px; line-height: 1.05; letter-spacing: -0.02em; margin: 4px 0 6px; color: #0a343a; }
+.since { margin: 0 0 16px; color: #2f4a4e; font-size: 18px; }
+.order { width: 100%; border-collapse: collapse; font-size: 16px; margin: 6px 0 4px; background: #fff; border-radius: 10px; }
+.order th, .order td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e3ece9; }
+.order th { font-size: 14px; color: #455a5e; font-weight: 700; }
+.order td.r, .order th.r { text-align: right; }
+.order caption { text-align: left; font-weight: 700; padding: 6px 0 8px; font-size: 16px; }
+.totals { font-size: 16px; color: #2f4a4e; margin: 10px 0 0; }
+.result .actions { margin-top: 16px; }
+
+section.block { padding: 72px 0 0; }
+h2.sec { font-size: 38px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 14px; text-align: center; color: #0a343a; }
+.sample { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 40px; align-items: center; justify-content: center; max-width: 760px; margin: 28px auto 0; }
+.sample img { width: 100%; height: auto; display: block; border: 1px solid #d5cfc2; border-radius: 6px; background: #fff; box-shadow: 0 14px 34px rgba(8, 42, 47, 0.16); }
+.sample p { margin: 0 0 12px; font-size: 20px; }
+.sample p:last-child { margin: 0; }
+.steps { list-style: none; padding: 0; margin: 28px 0 0; counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.steps li { counter-increment: s; background: #f6f3ec; border: 1px solid #e6e0d2; border-radius: 18px; padding: 24px 24px 26px; font-size: 18px; }
+.steps li::before { content: counter(s); display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 12px; background: #0b5f67; color: #fff; font-weight: 800; font-size: 22px; margin-bottom: 14px; }
+.steps strong { display: block; font-size: 21px; line-height: 1.25; margin-bottom: 6px; color: #0a343a; }
+.aside { margin: 22px 0 0; text-align: center; font-size: 19px; color: #2f4a4e; font-weight: 600; }
+
+.privacy { margin-top: 72px; padding: 52px 0 56px; text-align: center; }
+.privacy h2.sec { color: #fff; margin-bottom: 8px; font-size: 34px; }
+.privacy p { margin: 0; font-size: 21px; color: #dcebea; }
+.lock { display: block; margin: 0 auto 14px; }
+
+.faq details { background: #fff; border: 2px solid #e0dbd0; border-radius: 14px; margin-bottom: 12px; }
+.faq details[open] { border-color: #0b5f67; }
+.faq summary { cursor: pointer; font-weight: 700; font-size: 19px; line-height: 1.3; padding: 16px 20px; min-height: 60px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-radius: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #e3efee; color: #0b5f67; font-weight: 700; font-size: 22px; line-height: 32px; text-align: center; }
+.faq details[open] summary::after { content: "\2212"; background: #0b5f67; color: #fff; }
+.faq summary:hover { color: #0b5f67; }
+.faq .a { margin: 0; padding: 0 20px 18px; color: #2f4a4e; max-width: 42em; }
+
+footer.site { margin-top: 72px; padding: 26px 0; text-align: center; font-size: 16px; font-weight: 600; background: #082a2f; color: #dcebea; }
+
+@media (max-width: 860px) {
+  .steps { grid-template-columns: 1fr; gap: 14px; }
+  .steps li { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; padding: 18px 20px; }
+  .steps li::before { grid-row: 1 / 3; margin: 2px 0 0; }
+  .steps strong { margin-bottom: 2px; }
+  .sample { grid-template-columns: 1fr; gap: 20px; justify-items: center; text-align: center; }
+  .sample img { max-width: 380px; }
+}
+@media (max-width: 760px) {
+  .debt { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px 8px; padding: 14px 0 10px; }
+  .debt .f-name { grid-column: 1 / 3; grid-row: 1; }
+  .debt .f-remove { grid-column: 3; grid-row: 1; }
+  .debt .remove { width: 100%; padding: 0 4px; }
+  .bottom .budget { flex: 1 1 100%; }
+  .bottom .actions { flex: 1 1 100%; }
+  .bottom .btn { width: 100%; }
+}
+@media (max-width: 520px) {
+  body { font-size: 17.5px; }
+  .wrap { padding: 0 16px; }
+  header.site .wrap { height: 58px; }
+  .logo { font-size: 25px; }
+  .tag { display: none; }
+  .hero { padding: 28px 0 92px; border-radius: 0 0 26px 26px; }
+  h1 { font-size: 33px; }
+  .lede { font-size: 18px; }
+  .tool-wrap { margin-top: -62px; }
+  .card { padding: 20px 12px 22px; border-radius: 16px; }
+  legend { font-size: 20px; }
+  input[type=text] { font-size: 16px; padding: 10px 8px; }
+  .field label { font-size: 13px; }
+  .bigdate { font-size: 42px; }
+  .result { padding: 18px 14px 20px; }
+  .btn { width: 100%; }
+  .order { font-size: 15px; }
+  .order th, .order td { padding: 9px 6px; }
+  section.block { padding-top: 56px; }
+  h2.sec { font-size: 29px; }
+  .privacy { margin-top: 56px; padding: 40px 0 44px; }
+  .privacy h2.sec { font-size: 26px; }
+  .privacy p { font-size: 18px; }
+  .sample p { font-size: 18px; }
+  .aside { font-size: 18px; }
+  .faq summary { font-size: 17.5px; padding: 14px 14px; }
+  .faq .a { padding: 0 14px 16px; }
+  footer.site { margin-top: 56px; }
+}
+@media (max-width: 370px) {
+  .field label { font-size: 12px; }
+  input[type=text] { padding-left: 6px; padding-right: 6px; }
+}
+@media print {
+  header.site, footer.site, section.block, .privacy, .hero, .actions, .formerr, .bottom { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the debt form</a>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="clrdbt home">clr<span>dbt</span></a>
+    <span class="tag">Debt payoff plan</span>
+  </div>
+</header>
+
+<noscript><div class="wrap"><p class="formerr" style="display:block">This tool needs JavaScript to run.</p></div></noscript>
+<main id="main">
+<div class="band-dark hero">
+  <div class="wrap">
+    <h1>Your debt has an end date. Find it.</h1>
+    <p class="lede">Get your debt-free date and a printable one-page plan. Free, no signup.</p>
+  </div>
+</div>
+
+<div class="wrap tool-wrap">
+  <div class="card" id="tool">
+    <form id="form" novalidate autocomplete="off">
+      <fieldset>
+        <legend>Your debts</legend>
+        <p class="hint" id="aprhint">APR is the yearly interest rate. Enter 0 if there is none.</p>
+        <div id="rows"></div>
+        <div class="add-row"><button type="button" class="btn secondary" id="add">Add a debt</button></div>
+      </fieldset>
+
+      <div class="bottom">
+        <div class="budget field">
+          <label for="budget">Total you can pay each month ($)</label>
+          <p class="hint" id="budgethint" style="margin:0 0 6px">Include the minimums.</p>
+          <input type="text" id="budget" inputmode="decimal" placeholder="e.g. 650" aria-describedby="budgethint budget-err">
+          <p class="err" id="budget-err"></p>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="go">Show my debt-free date</button>
+        </div>
+      </div>
+
+      <div class="formerr" id="formerr" role="alert"></div>
+    </form>
+
+    <div class="result" id="result" tabindex="-1" hidden>
+      <h2>Your debt-free date</h2>
+      <p class="bigdate" id="r-date"></p>
+      <p class="since" id="r-since"></p>
+      <div id="r-body"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="dl">Download your one-page plan (PDF)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="block" aria-labelledby="h-sample">
+    <h2 class="sec" id="h-sample">What your plan looks like</h2>
+    <div class="sample">
+      <img src="sample-plan.png" width="1020" height="1320" alt="A one-page sample plan with the words Sample plan, example numbers only. It shows a large debt-free date, a table of four example debts in payoff order, a summary of total debt, interest and monthly payment, and a signature line.">
+      <div>
+        <p>A sample plan with example numbers.</p>
+        <p><a href="sample-plan.pdf">Open the sample PDF</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-steps">
+    <h2 class="sec" id="h-steps">How the snowball method works</h2>
+    <ol class="steps">
+      <li><strong>List every debt.</strong>Enter each balance, rate, and minimum.</li>
+      <li><strong>Pay the minimums.</strong>Put what is left toward the smallest balance.</li>
+      <li><strong>Roll it forward.</strong>When a debt is paid, its payment moves to the next.</li>
+    </ol>
+    <p class="aside">Highest rate first saves more interest. The snowball keeps you going.</p>
+  </section>
+</div>
+
+<section class="band-dark privacy" aria-labelledby="h-privacy">
+  <div class="wrap">
+    <svg class="lock" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f5b83d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="10.5" width="16" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>
+    <h2 class="sec" id="h-privacy">Your numbers stay on your device</h2>
+    <p>What you type stays in your browser. It is never sent or saved.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="block" aria-labelledby="h-faq">
+    <h2 class="sec" id="h-faq">Questions</h2>
+    <div class="faq narrow">
+      <details>
+        <summary>Is it really free?</summary>
+        <p class="a">Yes. It is free, with no signup.</p>
+      </details>
+      <details>
+        <summary>Do you store my numbers?</summary>
+        <p class="a">No. What you enter stays in your browser and is never sent or saved.</p>
+      </details>
+      <details>
+        <summary>What kinds of debt can I enter?</summary>
+        <p class="a">Any debt with a balance, an interest rate, and a monthly minimum, such as credit cards, personal loans, car loans, student loans, or medical bills.</p>
+      </details>
+      <details>
+        <summary>I'm partway through a loan. What do I enter?</summary>
+        <p class="a">What you owe today and your current monthly payment. The date you started doesn't matter.</p>
+      </details>
+      <details>
+        <summary>How many debts can I add?</summary>
+        <p class="a">Up to 10.</p>
+      </details>
+      <details>
+        <summary>What if my monthly total is less than my minimums?</summary>
+        <p class="a">The form shows how much your minimums add up to and asks for at least that much. It cannot make a plan until your total covers every minimum.</p>
+      </details>
+      <details>
+        <summary>Why pay the smallest balance first instead of the highest rate?</summary>
+        <p class="a">The highest rate first saves more interest. The snowball helps you keep going.</p>
+      </details>
+      <details>
+        <summary>How accurate is my debt-free date?</summary>
+        <p class="a">It is an estimate. It assumes your rates and minimum payments stay the same, you pay the same monthly total, and you add no new charges.</p>
+      </details>
+      <details>
+        <summary>Is this financial advice?</summary>
+        <p class="a">No. It is a planning tool, not financial advice.</p>
+      </details>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>clrdbt.com</span>
+  </div>
+</footer>
+
+<script src="jspdf.umd.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var MAX_DEBTS = 10;
+  var MAX_MONTHS = 600;
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  function monthLabel(start, add) {
+    var t = start.getMonth() + add;
+    return MONTHS[t % 12] + ' ' + (start.getFullYear() + Math.floor(t / 12));
+  }
+
+  function money(n) {
+    var cents = Math.round(n * 100);
+    var d = Math.floor(cents / 100), c = cents % 100;
+    return '$' + String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + (c < 10 ? '0' : '') + c;
+  }
+
+  function span(months) {
+    var y = Math.floor(months / 12), m = months % 12, parts = [];
+    if (y) parts.push(y + (y === 1 ? ' year' : ' years'));
+    if (m) parts.push(m + (m === 1 ? ' month' : ' months'));
+    return parts.join(' and ');
+  }
+
+  /* Same method as the repo's calculation/mod.rs: smallest balance first,
+     interest accrues monthly (APR / 12), minimums on all, the rest to the
+     smallest unpaid debt, freed payments roll over. */
+  function snowball(inputDebts, budget, start) {
+    var debts = inputDebts.map(function (d, i) { return { name: d.name, balance: d.balance, rate: d.rate, min: d.min, idx: i }; });
+    debts.sort(function (a, b) { return a.balance - b.balance || a.idx - b.idx; });
+    var n = debts.length;
+    var bal = debts.map(function (d) { return d.balance; });
+    var paidAt = debts.map(function () { return null; });
+    var month = 0, interest = 0, i;
+    while (bal.some(function (b) { return b > 0.01; }) && month < MAX_MONTHS) {
+      month += 1;
+      for (i = 0; i < n; i++) {
+        if (bal[i] > 0.01) { var x = bal[i] * (debts[i].rate / 100 / 12); interest += x; bal[i] += x; }
+      }
+      var left = budget;
+      for (i = 0; i < n; i++) {
+        if (bal[i] > 0.01) {
+          var p = Math.min(debts[i].min, bal[i]);
+          bal[i] -= p; left -= p;
+          if (bal[i] <= 0.01) { bal[i] = 0; if (paidAt[i] === null) paidAt[i] = month; }
+        }
+      }
+      if (left > 0.01) {
+        for (i = 0; i < n; i++) {
+          if (bal[i] > 0.01) {
+            var q = Math.min(left, bal[i]);
+            bal[i] -= q;
+            if (bal[i] <= 0.01) { bal[i] = 0; if (paidAt[i] === null) paidAt[i] = month; }
+            break;
+          }
+        }
+      }
+    }
+    if (bal.some(function (b) { return b > 0.01; })) return { ok: false };
+    var total = debts.reduce(function (s, d) { return s + d.balance; }, 0);
+    return {
+      ok: true,
+      months: month,
+      debtFree: monthLabel(start, month),
+      generated: monthLabel(start, 0),
+      firstPay: monthLabel(start, 1),
+      startMonth: (start.getMonth() + 1) % 12,
+      startYear: start.getFullYear() + (start.getMonth() === 11 ? 1 : 0),
+      totalBalance: total,
+      totalInterest: interest,
+      budget: budget,
+      debts: debts.map(function (d, k) {
+        return { name: d.name, balance: d.balance, rate: d.rate, min: d.min, paidMonths: paidAt[k], paid: monthLabel(start, paidAt[k]) };
+      })
+    };
+  }
+
+  /* One-page US Letter PDF, drawn with jsPDF in black and grey so it prints well on a home printer. */
+  function latin1(s) { return String(s).replace(/[^\x20-\x7e\xa1-\xff]/g, '?'); }
+
+
+  /* Monthly check-off grid: one empty box per payoff month, to tick after each payment. */
+  function drawChecks(doc, r, M, R, y0, y1) {
+    var total = r.months, sm = r.startMonth, sy = r.startYear;
+    var SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+    doc.text('CHECK OFF EACH MONTH YOU PAY', M, y0 + 8, { charSpace: 0.4 });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(70);
+    doc.text(total + (total === 1 ? ' payment' : ' payments') + ', ' + r.firstPay + ' to ' + r.debtFree, R, y0 + 8, { align: 'right' });
+    var gy = y0 + 16, H = y1 - gy, Wd = R - M;
+    doc.setDrawColor(90); doc.setLineWidth(0.7); doc.setTextColor(90);
+    var years = Math.ceil((sm + total) / 12), labW = 34, gap = 3;
+    var cell = Math.min((Wd - labW) / 12 - gap, 26, H / years - gap);
+    if (cell >= 8) {
+      /* One row per calendar year, a labeled box per month. */
+      var named = cell >= 13;
+      for (var k = 0; k < total; k++) {
+        var t = sm + k, row = Math.floor(t / 12) - Math.floor(sm / 12), col = t % 12;
+        var x = M + labW + col * (cell + gap), yy = gy + row * (cell + gap);
+        if (k === 0 || col === 0) { doc.setFontSize(8.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(0); doc.text(String(sy + Math.floor(t / 12)), M, yy + cell / 2 + 3); }
+        doc.rect(x, yy, cell, cell);
+        if (named) { doc.setFont('helvetica', 'normal'); doc.setFontSize(Math.min(6.5, cell * 0.3)); doc.setTextColor(130); doc.text(SHORT[col], x + 2, yy + 6.5); }
+      }
+    } else {
+      /* Very long plans: a plain grid of small boxes, start and end written above. */
+      var cols = 24;
+      while (cols < 120) { var s2 = Wd / cols - 2, rows = Math.ceil(total / cols); if (rows * (s2 + 2) <= H) break; cols += 12; }
+      var sz = Wd / cols - 2;
+      for (var j = 0; j < total; j++) doc.rect(M + (j % cols) * (sz + 2), gy + Math.floor(j / cols) * (sz + 2), sz, sz);
+    }
+    doc.setTextColor(0);
+  }
+  function buildPdf(r, sample) {
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait' });
+    var W = 612, M = 40, R = W - M;
+    doc.setProperties({ title: sample ? 'clrdbt sample debt payoff plan' : 'clrdbt debt payoff plan', creator: 'clrdbt.com' });
+
+    if (sample) {
+      doc.setTextColor(232, 232, 232);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(130);
+      var w = doc.getTextWidth('SAMPLE'), a = 32 * Math.PI / 180;
+      doc.text('SAMPLE', 306 - (w / 2) * Math.cos(a), 430 + (w / 2) * Math.sin(a), { angle: 32 });
+    }
+
+    doc.setTextColor(0, 0, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('CLRDBT.COM', M, 56, { charSpace: 1.5 });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    if (sample) {
+      var label = 'Sample plan. Example numbers only.';
+      var lw = doc.getTextWidth(label) + 16;
+      doc.setDrawColor(0); doc.setLineWidth(0.8);
+      doc.rect(R - lw, 42, lw, 20);
+      doc.text(label, R - lw + 8, 56);
+    } else {
+      doc.text('Debt payoff plan', R, 56, { align: 'right' });
+    }
+    doc.setDrawColor(190); doc.setLineWidth(0.6); doc.line(M, 72, R, 72);
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+    doc.text('YOUR DEBT-FREE DATE', W / 2, 104, { align: 'center', charSpace: 2.2 });
+    var size = 50;
+    doc.setFontSize(size);
+    while (doc.getTextWidth(r.debtFree) > (R - M) && size > 30) { size -= 2; doc.setFontSize(size); }
+    doc.text(r.debtFree, W / 2, 154, { align: 'center' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(12);
+    doc.setTextColor(60);
+    doc.text(span(r.months) + ' from ' + r.generated, W / 2, 182, { align: 'center' });
+    doc.setTextColor(0);
+
+    var n = r.debts.length;
+    var top = 210;
+    var rowH = Math.min(30, Math.floor(200 / n));
+    var fs = n > 7 ? 9.5 : (n > 5 ? 10.5 : 11.5);
+    var cName = M + 24, cBal = 300, cApr = 360, cMin = 440, cPaid = R;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+    doc.text('#', M + 6, top, { charSpace: 0.4 });
+    doc.text('DEBT', cName, top, { charSpace: 0.4 });
+    doc.text('BALANCE', cBal - 0.4, top, { align: 'right', charSpace: 0.4 });
+    doc.text('APR', cApr - 0.4, top, { align: 'right', charSpace: 0.4 });
+    doc.text('MINIMUM', cMin - 0.4, top, { align: 'right', charSpace: 0.4 });
+    doc.text('PAID OFF', cPaid - 0.4, top, { align: 'right', charSpace: 0.4 });
+    doc.setDrawColor(0); doc.setLineWidth(1.4); doc.line(M, top + 8, R, top + 8);
+    var y = top + 8;
+    doc.setFontSize(fs);
+    r.debts.forEach(function (d, k) {
+      var base = y + rowH / 2 + fs * 0.35;
+      doc.setFont('helvetica', 'normal');
+      doc.text(String(k + 1), M + 6, base);
+      var nm = latin1(d.name), maxW = cBal - 62 - cName;
+      if (doc.getTextWidth(nm) > maxW) {
+        while (nm.length > 1 && doc.getTextWidth(nm + '...') > maxW) nm = nm.slice(0, -1);
+        nm = nm.replace(/\s+$/, '') + '...';
+      }
+      doc.text(nm, cName, base);
+      doc.text(money(d.balance), cBal, base, { align: 'right' });
+      doc.text(d.rate.toFixed(2) + '%', cApr, base, { align: 'right' });
+      doc.text(money(d.min), cMin, base, { align: 'right' });
+      doc.setFont('helvetica', 'bold');
+      doc.text(d.paid, cPaid, base, { align: 'right' });
+      y += rowH;
+      doc.setDrawColor(200); doc.setLineWidth(0.6); doc.line(M, y, R, y);
+    });
+
+    var sy = y + 18, bh = 52, bw = (R - M) / 3;
+    doc.setDrawColor(60); doc.setLineWidth(1); doc.rect(M, sy, R - M, bh);
+    doc.setLineWidth(0.6); doc.setDrawColor(190);
+    doc.line(M + bw, sy + 10, M + bw, sy + bh - 10); doc.line(M + 2 * bw, sy + 10, M + 2 * bw, sy + bh - 10);
+    var cells = [['TOTAL DEBT', money(r.totalBalance)], ['INTEREST PAID', money(r.totalInterest)], ['MONTHLY PAYMENT', money(r.budget)]];
+    cells.forEach(function (c, k) {
+      var x = M + k * bw + 16;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(70);
+      doc.text(c[0], x, sy + 19, { charSpace: 0.4 });
+      doc.setFontSize(17); doc.setTextColor(0);
+      doc.text(c[1], x, sy + 40);
+    });
+
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(60);
+    var note = 'Each month, pay the minimum on every debt. Put everything left over toward the debt at the top of the list. When it is paid off, move its whole payment to the next one.';
+    var noteLines = doc.splitTextToSize(note, R - M);
+    doc.text(noteLines, M, sy + bh + 18, { lineHeightFactor: 1.35 });
+    drawChecks(doc, r, M, R, sy + bh + 18 + noteLines.length * 9.5 * 1.35 + 8, 652);
+
+    doc.setTextColor(0); doc.setDrawColor(0); doc.setLineWidth(0.9);
+    doc.line(M, 676, 340, 676); doc.line(372, 676, R, 676);
+    doc.setFontSize(9); doc.setTextColor(70);
+    doc.text('SIGNATURE', M, 690, { charSpace: 1 });
+    doc.text('DATE', 372, 690, { charSpace: 1 });
+    doc.setTextColor(0); doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(15);
+    doc.text('Sign it. Hang it. Own it.', W / 2, 732, { align: 'center' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(90);
+    doc.text('Estimate based on the numbers entered. Your lenders\' statements decide the real payoff dates.', M, 764);
+    doc.text('clrdbt.com   ' + r.generated, R, 764, { align: 'right' });
+    return doc;
+  }
+
+  window.clrdbt = { snowball: snowball, buildPdf: buildPdf };
+
+  var rowsEl = document.getElementById('rows');
+  var addBtn = document.getElementById('add');
+  var form = document.getElementById('form');
+  var budgetEl = document.getElementById('budget');
+  var budgetErr = document.getElementById('budget-err');
+  var formErr = document.getElementById('formerr');
+  var resultEl = document.getElementById('result');
+  var count = 0, lastResult = null;
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function field(id, cls, label, ph, mode) {
+    var f = el('div', { 'class': 'field ' + cls });
+    var lab = el('label', { 'for': id }, label);
+    if (cls === 'f-min') { lab.textContent = 'Minimum'; lab.appendChild(el('span', { 'class': 'sr' }, ' payment')); lab.appendChild(document.createTextNode(' ($)')); }
+    f.appendChild(lab);
+    f.appendChild(el('input', { type: 'text', id: id, inputmode: mode, placeholder: ph, 'aria-describedby': aprDescribe(id) }));
+    f.appendChild(el('p', { 'class': 'err', id: id + '-err' }));
+    return f;
+  }
+  function aprDescribe(id) { return (/-apr$/.test(id) ? 'aprhint ' : '') + id + '-err'; }
+
+  function addRow() {
+    if (rowsEl.children.length >= MAX_DEBTS) return;
+    count += 1;
+    var k = count;
+    var row = el('div', { 'class': 'debt', role: 'group', 'data-k': String(k) });
+    row.appendChild(field('n' + k + '-name', 'f-name', 'Name', 'e.g. Visa card', 'text'));
+    row.appendChild(field('n' + k + '-bal', 'f-bal', 'Current balance ($)', 'e.g. 3200', 'decimal'));
+    row.appendChild(field('n' + k + '-apr', 'f-apr', 'APR (%)', 'e.g. 20', 'decimal'));
+    row.appendChild(field('n' + k + '-min', 'f-min', 'Minimum ($)', 'e.g. 65', 'decimal'));
+    var rm = el('div', { 'class': 'field f-remove' });
+    var b = el('button', { type: 'button', 'class': 'remove' }, 'Remove');
+    b.addEventListener('click', function () { removeRow(row); });
+    rm.appendChild(b);
+    row.appendChild(rm);
+    rowsEl.appendChild(row);
+    renumber();
+    return row;
+  }
+
+  function removeRow(row) {
+    if (rowsEl.children.length <= 1) return;
+    var rows = Array.prototype.slice.call(rowsEl.children);
+    var at = rows.indexOf(row);
+    rowsEl.removeChild(row);
+    renumber();
+    var next = rowsEl.children[Math.min(at, rowsEl.children.length - 1)];
+    if (next) next.querySelector('input').focus();
+  }
+
+  function renumber() {
+    var rows = Array.prototype.slice.call(rowsEl.children);
+    rows.forEach(function (row, i) {
+      row.setAttribute('aria-label', 'Debt ' + (i + 1));
+      var b = row.querySelector('.remove');
+      b.setAttribute('aria-label', 'Remove debt ' + (i + 1));
+      b.disabled = rows.length === 1;
+    });
+    addBtn.disabled = rows.length >= MAX_DEBTS;
+    addBtn.textContent = rows.length >= MAX_DEBTS ? 'Debt limit reached (10)' : 'Add a debt';
+  }
+
+  function parseNum(s) {
+    s = String(s).replace(/[\s$,%]/g, '');
+    if (s === '' || !/^\d*\.?\d+$|^\d+\.$/.test(s)) return NaN;
+    return Number(s);
+  }
+
+  function setErr(inputId, msg) {
+    var input = document.getElementById(inputId), err = document.getElementById(inputId + '-err');
+    err.textContent = msg || '';
+    if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  }
+
+  function clearErrors() {
+    Array.prototype.forEach.call(form.querySelectorAll('input'), function (i) { setErr(i.id, ''); });
+    formErr.textContent = '';
+  }
+
+  function collect() {
+    clearErrors();
+    var debts = [], firstBad = null, rows = Array.prototype.slice.call(rowsEl.children);
+    var filled = rows.filter(function (row) {
+      return Array.prototype.some.call(row.querySelectorAll('input'), function (i) { return i.value.trim() !== ''; });
+    });
+    if (filled.length === 0) filled = [rows[0]];
+    function bad(id, msg) { setErr(id, msg); if (!firstBad) firstBad = document.getElementById(id); }
+    filled.forEach(function (row, idx) {
+      var k = row.getAttribute('data-k'), p = 'n' + k + '-';
+      var name = document.getElementById(p + 'name').value.trim() || ('Debt ' + (rows.indexOf(row) + 1));
+      var bal = parseNum(document.getElementById(p + 'bal').value);
+      var apr = parseNum(document.getElementById(p + 'apr').value);
+      var min = parseNum(document.getElementById(p + 'min').value);
+      if (!(bal > 0)) bad(p + 'bal', 'Must be above 0.'); else if (bal > 10000000) bad(p + 'bal', 'Must be under 10 million.');
+      if (isNaN(apr) || apr < 0 || apr > 100) bad(p + 'apr', 'Enter 0 to 100.');
+      if (isNaN(min)) bad(p + 'min', 'Enter 0 or more.');
+      debts.push({ name: name.slice(0, 60), balance: bal, rate: apr, min: min });
+    });
+    var budget = parseNum(budgetEl.value);
+    if (!(budget > 0)) { setErr('budget', 'Enter the total you can pay each month.'); budgetErr.textContent = 'Enter the total you can pay each month.'; if (!firstBad) firstBad = budgetEl; }
+    if (firstBad) {
+      formErr.textContent = 'Please check the marked fields.';
+      firstBad.focus();
+      return null;
+    }
+    var totalMin = debts.reduce(function (s, d) { return s + d.min; }, 0);
+    if (budget < totalMin - 0.005) {
+      setErr('budget', 'Your total is below the minimums.');
+      formErr.textContent = 'Your minimums add up to ' + money(totalMin) + '. Enter at least that much.';
+      budgetEl.focus();
+      return null;
+    }
+    return { debts: debts, budget: budget };
+  }
+
+  function renderResult(r) {
+    var body = document.getElementById('r-body');
+    while (body.firstChild) body.removeChild(body.firstChild);
+    var dateEl = document.getElementById('r-date'), since = document.getElementById('r-since');
+    var dl = document.getElementById('dl');
+    if (!r.ok) {
+      dateEl.textContent = 'Not yet in reach';
+      since.textContent = 'At this monthly total, these debts would take over 50 years to pay off.';
+      dl.hidden = true;
+      return;
+    }
+    dl.hidden = false;
+    dateEl.textContent = r.debtFree;
+    since.textContent = span(r.months) + ' from now, if you pay ' + money(r.budget) + ' each month.';
+    var t = el('table', { 'class': 'order' });
+    t.appendChild(el('caption', {}, 'Payoff order'));
+    var head = el('tr');
+    ['Order', 'Debt', 'Paid off'].forEach(function (h, i) { var th = el('th', { scope: 'col' }, h); if (i === 2) th.className = 'r'; head.appendChild(th); });
+    var thead = el('thead'); thead.appendChild(head); t.appendChild(thead);
+    var tb = el('tbody');
+    r.debts.forEach(function (d, i) {
+      var tr = el('tr');
+      tr.appendChild(el('td', {}, String(i + 1)));
+      tr.appendChild(el('td', {}, d.name));
+      tr.appendChild(el('td', { 'class': 'r' }, d.paid));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    body.appendChild(t);
+    body.appendChild(el('p', { 'class': 'totals' }, 'Total debt ' + money(r.totalBalance) + '. Interest paid along the way: ' + money(r.totalInterest) + '.'));
+  }
+
+  addBtn.addEventListener('click', function () { var row = addRow(); if (row) row.querySelector('input').focus(); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = collect();
+    if (!data) return;
+    var r = snowball(data.debts, data.budget, new Date());
+    lastResult = r;
+    renderResult(r);
+    resultEl.hidden = false;
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    resultEl.focus({ preventScroll: true });
+  });
+  document.getElementById('dl').addEventListener('click', function () {
+    if (!lastResult || !lastResult.ok) return;
+    buildPdf(lastResult, false).save('clrdbt-debt-payoff-plan.pdf');
+  });
+
+  addRow(); addRow();
+})();
+</script>
+</body>
+</html>
