@@ -25,6 +25,10 @@ fn render_html(result: &SnowballResult) -> Result<String> {
         monthly_payment => &result.monthly_payment,
         generated_date => &result.generated_date,
         debts => Value::from_serialize(&result.debts),
+        checkoff_months => Value::from_serialize(&result.checkoff_months),
+        checkoff_density => &result.checkoff_density,
+        checkoff_start => &result.checkoff_start,
+        squeeze => result.squeeze,
     };
 
     Ok(tmpl.render(ctx)?)
@@ -68,4 +72,39 @@ async fn html_to_pdf(html: &str) -> Result<Vec<u8>> {
     handler_task.abort();
 
     Ok(pdf_bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::calculation::{calculate, DebtInput};
+
+    fn debt(name: &str, balance: f64, rate: f64, min: f64) -> DebtInput {
+        DebtInput {
+            name: name.into(),
+            balance,
+            interest_rate: rate,
+            min_payment: min,
+        }
+    }
+
+    #[test]
+    fn report_html_has_one_empty_box_per_month() {
+        let result = calculate(
+            vec![
+                debt("Capital One Visa", 1200.0, 19.99, 25.0),
+                debt("Personal Loan", 4500.0, 11.50, 95.0),
+                debt("Student Loan", 8500.0, 6.80, 150.0),
+            ],
+            450.0,
+        );
+        let html = render_html(&result).expect("template renders");
+        assert_eq!(
+            html.matches("class=\"checkoff-box\"").count(),
+            result.total_months as usize
+        );
+        assert!(html.contains(&result.checkoff_start));
+        assert!(html.contains("Monthly check off"));
+        assert!(!html.contains("checkbox"));
+    }
 }
