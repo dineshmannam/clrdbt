@@ -173,7 +173,8 @@ Zero interest rate and zero min payment are both valid (0% promo cards, debts wi
   2. **MONTH DD, YYYY** (massive, bold)
   3. Payoff order table (normal size)
   4. Monthly breakdown summary
-  5. Signature line at bottom: `Sign it. Hang it. Own it.`
+  5. Monthly check off: one empty box per month until the debt free date
+  6. Signature line at bottom: `Sign it. Hang it. Own it.`
 - One page only. No exceptions.
 - Clean, minimal, printable. Black and white safe.
 
