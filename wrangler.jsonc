@@ -1,7 +1,9 @@
 {
   "name": "clrdbt",
   "compatibility_date": "2026-08-28",
+  "preview_urls": false,
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "html_handling": "drop-trailing-slash"
   }
 }
