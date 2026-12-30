@@ -75,8 +75,6 @@ table.nums caption { text-align: left; font-weight: 700; padding: 0 0 8px; font-
 .post-list p { margin: 0; color: #2f4a4e; }
 
 .fine { margin: 28px 0 0; font-size: 15px; color: #455a5e; }
-.doodle { margin: 8px 0 24px; }
-.doodle img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
 
 footer.site { margin-top: 72px; padding: 26px 0; text-align: center; font-size: 16px; font-weight: 600; background: #082a2f; color: #dcebea; }
 footer.site a { color: #f5b83d; }
