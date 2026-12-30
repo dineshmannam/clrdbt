@@ -15,6 +15,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>clrdbt: find your debt-free date</title>
 <meta name="description" content="Enter your debts and monthly budget. Get your debt-free date and a one-page printable debt snowball plan. Free, no signup, and your numbers stay in your browser.">
+<link rel="canonical" href="https://clrdbt.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="clrdbt">
+<meta property="og:title" content="clrdbt: find your debt-free date">
+<meta property="og:description" content="Enter your debts and monthly budget. Get your debt-free date and a one-page printable debt snowball plan. Free, no signup, and your numbers stay in your browser.">
+<meta property="og:url" content="https://clrdbt.com/">
+<meta property="og:image" content="https://clrdbt.com/sample-plan.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="clrdbt: find your debt-free date">
+<meta name="twitter:description" content="Enter your debts and monthly budget. Get your debt-free date and a one-page printable debt snowball plan. Free, no signup, and your numbers stay in your browser.">
+<meta name="twitter:image" content="https://clrdbt.com/sample-plan.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -119,7 +130,13 @@ header.site { background: #fff; border-bottom: 1px solid #e6e2d8; }
 header.site .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { font-weight: 800; font-size: 28px; letter-spacing: -0.02em; color: #0b5f67; text-decoration: none; }
 .logo span { color: #14292d; }
+.nav { display: flex; align-items: center; gap: 18px; }
+.nav a { font-size: 16px; font-weight: 700; color: #0b5f67; text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
 .tag { font-size: 16px; font-weight: 600; color: #3d5256; }
+.blog-links { list-style: none; padding: 0; margin: 28px auto 0; max-width: 760px; }
+.blog-links li { background: #f6f3ec; border: 1px solid #e6e0d2; border-radius: 14px; padding: 16px 18px; margin: 0 0 10px; }
+.blog-links a { font-size: 18px; }
 
 .band-dark {
   color: #fff;
@@ -210,6 +227,7 @@ h2.sec { font-size: 38px; line-height: 1.15; font-weight: 800; letter-spacing: -
 .faq .a { margin: 0; padding: 0 20px 18px; color: #2f4a4e; max-width: 42em; }
 
 footer.site { margin-top: 72px; padding: 26px 0; text-align: center; font-size: 16px; font-weight: 600; background: #082a2f; color: #dcebea; }
+footer.site a { color: #f5b83d; }
 
 @media (max-width: 860px) {
   .steps { grid-template-columns: 1fr; gap: 14px; }
@@ -272,7 +290,10 @@ footer.site { margin-top: 72px; padding: 26px 0; text-align: center; font-size: 
 <header class="site">
   <div class="wrap">
     <a class="logo" href="/" aria-label="clrdbt home">clr<span>dbt</span></a>
-    <span class="tag">Debt payoff plan</span>
+    <nav class="nav" aria-label="Site">
+      <a href="/blog">Blog</a>
+      <span class="tag">Debt payoff plan</span>
+    </nav>
   </div>
 </header>
 
@@ -343,6 +364,17 @@ footer.site { margin-top: 72px; padding: 26px 0; text-align: center; font-size: 
     </ol>
     <p class="aside">Highest rate first saves more interest. The snowball keeps you going.</p>
   </section>
+
+  <section class="block" aria-labelledby="h-blog">
+    <h2 class="sec" id="h-blog">From the blog</h2>
+    <p class="aside">Plain guides for building a plan you can print and follow.</p>
+    <ul class="blog-links">
+      <li><a href="/blog/printable-debt-snowball-plan">How to make a printable debt snowball plan</a></li>
+      <li><a href="/blog/debt-snowball-vs-avalanche">Debt snowball vs avalanche, with example numbers</a></li>
+      <li><a href="/blog/calculate-your-debt-free-date">How to calculate your debt-free date</a></li>
+      <li><a href="/blog">See all posts</a></li>
+    </ul>
+  </section>
 </div>
 
 <section class="band-dark privacy" aria-labelledby="h-privacy">
@@ -400,7 +432,7 @@ footer.site { margin-top: 72px; padding: 26px 0; text-align: center; font-size: 
 
 <footer class="site">
   <div class="wrap">
-    <span>clrdbt.com</span>
+    <span>clrdbt.com · <a href="/blog">Blog</a></span>
   </div>
 </footer>
 
