@@ -683,6 +683,7 @@ footer.site a { color: #f5b83d; }
   var resultEl = document.getElementById('result');
   var count = 0, lastResult = null;
   var planStarted = false;
+  var errorReported = false;
 
   /* Coarse usage events only. Never send balances, rates, names, dates, or free text. */
   function trackPlanEvent(name, params) {
@@ -698,6 +699,43 @@ footer.site a { color: #f5b83d; }
     planStarted = true;
     trackPlanEvent('plan_started');
   }
+
+  function safeErrorDescription(err) {
+    var msg = '';
+    try {
+      if (err && typeof err === 'object' && err.message) msg = String(err.message);
+      else msg = String(err == null ? 'Unknown error' : err);
+    } catch (readErr) {
+      msg = 'Unknown error';
+    }
+    msg = msg.replace(/[0-9]/g, '');
+    msg = msg.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if (msg.length > 100) msg = msg.slice(0, 100);
+    return msg || 'Error';
+  }
+
+  function reportPageError(err, fatal, debtCount) {
+    try {
+      if (errorReported) return;
+      errorReported = true;
+      trackPlanEvent('exception', {
+        description: safeErrorDescription(err),
+        fatal: !!fatal
+      });
+      if (fatal) {
+        var n = parseInt(debtCount, 10);
+        if (!(n >= 1)) n = rowsEl && rowsEl.children ? rowsEl.children.length : 1;
+        trackPlanEvent('plan_failed', { debt_count: n });
+      }
+    } catch (reportErr) {}
+  }
+
+  window.addEventListener('error', function (ev) {
+    reportPageError((ev && (ev.error || ev.message)) || 'Script error', false);
+  });
+  window.addEventListener('unhandledrejection', function (ev) {
+    reportPageError(ev && ev.reason, false);
+  });
 
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -848,20 +886,30 @@ footer.site a { color: #f5b83d; }
   form.addEventListener('change', notePlanStarted);
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var data = collect();
-    if (!data) return;
-    var r = snowball(data.debts, data.budget, new Date());
-    lastResult = r;
-    renderResult(r);
-    resultEl.hidden = false;
-    resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    resultEl.focus({ preventScroll: true });
-    if (r.ok) trackPlanEvent('plan_generated', { debt_count: data.debts.length });
+    var data = null;
+    try {
+      data = collect();
+      if (!data) return;
+      var r = snowball(data.debts, data.budget, new Date());
+      lastResult = r;
+      renderResult(r);
+      resultEl.hidden = false;
+      resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      resultEl.focus({ preventScroll: true });
+      if (r.ok) trackPlanEvent('plan_generated', { debt_count: data.debts.length });
+    } catch (err) {
+      formErr.textContent = 'Could not build a plan. Please try again.';
+      reportPageError(err, true, data && data.debts ? data.debts.length : 0);
+    }
   });
   document.getElementById('dl').addEventListener('click', function () {
     if (!lastResult || !lastResult.ok) return;
-    buildPdf(lastResult, false).save('clrdbt-debt-payoff-plan.pdf');
-    trackPlanEvent('plan_downloaded', { debt_count: lastResult.debts.length });
+    try {
+      buildPdf(lastResult, false).save('clrdbt-debt-payoff-plan.pdf');
+      trackPlanEvent('plan_downloaded', { debt_count: lastResult.debts.length });
+    } catch (err) {
+      reportPageError(err, false);
+    }
   });
   window.addEventListener('beforeprint', function () {
     if (!lastResult || !lastResult.ok) return;
